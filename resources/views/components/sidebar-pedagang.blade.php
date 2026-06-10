@@ -50,9 +50,20 @@
                 <span class="font-medium">Kelola Produk</span>
             </a>
 
+            <a href="{{ route('pedagang.stand-saya') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors {{ $currentRoute === 'pedagang.stand-saya' ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="font-medium">Stand Saya</span>
+                @php $myStandCount = \App\Models\SewaStand::where('user_id', Auth::id())->where('status_pembayaran', 'lunas')->count(); @endphp
+                @if($myStandCount > 0)
+                    <span class="ml-auto bg-emerald-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $myStandCount }}</span>
+                @endif
+            </a>
+
             <a href="{{ route('pedagang.sewa-stand') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors {{ $currentRoute === 'pedagang.sewa-stand' ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                 </svg>
                 <span class="font-medium">Pesan Stand</span>
             </a>

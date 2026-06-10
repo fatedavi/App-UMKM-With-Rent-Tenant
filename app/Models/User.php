@@ -23,6 +23,10 @@ class User extends Authenticatable
         'status_akun',
         'foto_profil',
         'tanggal_daftar',
+        'deskripsi',
+        'kategori_usaha',
+        'tahun_berdiri',
+        'instagram',
     ];
 
     protected $hidden = [

@@ -18,21 +18,7 @@
                     <span class="font-bold text-lg md:text-xl text-gray-800 hidden sm:block">UMKM Medokan Ayu</span>
                 </a>
 
-                <div class="hidden md:flex items-center space-x-6">
-                    @if(Str::startsWith(Route::currentRouteName(), 'admin.'))
-                        <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'admin.dashboard' ? 'text-emerald-600' : '' }}">Dashboard</a>
-                        <a href="{{ route('admin.anggota') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'admin.anggota' ? 'text-emerald-600' : '' }}">Anggota</a>
-                        <a href="{{ route('admin.stand') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'admin.stand' ? 'text-emerald-600' : '' }}">Stand</a>
-                        <a href="{{ route('admin.event') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'admin.event' ? 'text-emerald-600' : '' }}">Event</a>
-                        <a href="{{ route('admin.pinjaman') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'admin.pinjaman' ? 'text-emerald-600' : '' }}">Pinjaman</a>
-                    @else
-                        <a href="{{ route('pedagang.dashboard') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'pedagang.dashboard' ? 'text-emerald-600' : '' }}">Dashboard</a>
-                        <a href="{{ route('pedagang.profil') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'pedagang.profil' ? 'text-emerald-600' : '' }}">Profil</a>
-                        <a href="{{ route('pedagang.produk') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'pedagang.produk' ? 'text-emerald-600' : '' }}">Produk</a>
-                        <a href="{{ route('pedagang.sewa-stand') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'pedagang.sewa-stand' ? 'text-emerald-600' : '' }}">Sewa Stand</a>
-                        <a href="{{ route('pedagang.pinjaman') }}" class="text-gray-600 hover:text-emerald-600 font-medium transition-colors {{ Route::currentRouteName() === 'pedagang.pinjaman' ? 'text-emerald-600' : '' }}">Pinjaman</a>
-                    @endif
-                </div>
+
             </div>
 
             <div class="flex items-center space-x-3 md:space-x-4">

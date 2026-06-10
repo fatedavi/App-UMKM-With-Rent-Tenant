@@ -38,13 +38,13 @@ $eventsForJs = $events->map(function($event) {
         <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Manajemen Sewa Stand</h1>
         <p class="text-gray-600 mt-1">Kelola event dan stand untuk pedagang UMKM</p>
     </div>
-    <button onclick="document.getElementById('modal-tambah-event').classList.remove('hidden')"
+    <!-- <button onclick="document.getElementById('modal-tambah-event').classList.remove('hidden')"
         class="inline-flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 hover:shadow-xl hover:-translate-y-0.5">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
         </svg>
         Tambah Event
-    </button>
+    </button> -->
 </div>
 
 {{-- Flash --}}

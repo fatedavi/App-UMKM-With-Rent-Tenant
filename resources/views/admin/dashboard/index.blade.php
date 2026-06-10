@@ -48,11 +48,16 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/>
                 </svg>
             </div>
-            @php $pctTerisi = $totalStand > 0 ? round(($totalTerisi/$totalStand)*100) : 0; @endphp
-            <span class="text-sm font-medium text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-100">{{ $pctTerisi }}% Terisi</span>
+            @if($pendingStand > 0)
+                <span class="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full animate-pulse">{{ $pendingStand }} Menunggu</span>
+            @endif
         </div>
         <h3 class="text-3xl font-bold text-gray-800 mb-1">{{ $totalStand }}</h3>
         <p class="text-sm text-gray-600 font-medium">Total Stand Keseluruhan</p>
+        <div class="flex gap-4 mt-3 text-xs text-gray-500">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 bg-emerald-400 rounded-full"></span> {{ $totalTerisi }} terisi</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 bg-amber-400 rounded-full"></span> {{ $pendingStand }} menunggu</span>
+        </div>
     </div>
 
     <div class="bg-white rounded-2xl p-6 shadow-md hover:shadow-lg transition-shadow border border-gray-100">
@@ -135,5 +140,45 @@
             </div>
         </div>
     </div>
+
+    @if($pendingStand > 0)
+    <div class="mt-6 bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="text-lg font-bold text-gray-800">Pesanan Stand Menunggu Verifikasi</h3>
+            <a href="{{ route('admin.stand.verifikasi') }}" class="text-sm text-emerald-600 hover:text-emerald-700 font-bold px-3 py-1.5 bg-emerald-50 rounded-lg transition-colors">Lihat Semua</a>
+        </div>
+        <div class="p-0 sm:p-6 overflow-x-auto w-full">
+            <table class="w-full min-w-[500px]">
+                <thead>
+                    <tr class="text-left py-3 border-b border-gray-100 bg-gray-50/50">
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Pedagang</th>
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Stand</th>
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Event</th>
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Jumlah</th>
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm divide-y divide-gray-50">
+                    @foreach($standPendingList as $s)
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 sm:px-4 py-4">
+                            <p class="font-semibold text-gray-800">{{ $s->user->nama_toko ?? $s->user->name }}</p>
+                            <p class="text-xs text-gray-500">{{ $s->tanggal_pesan->format('d M Y') }}</p>
+                        </td>
+                        <td class="px-6 sm:px-4 py-4">
+                            <span class="bg-amber-50 text-amber-700 px-2 py-1 inline-flex rounded font-bold text-xs">{{ $s->stand->nomor }}</span>
+                        </td>
+                        <td class="px-6 sm:px-4 py-4 text-gray-600 text-sm max-w-[150px] truncate">{{ $s->event->nama }}</td>
+                        <td class="px-6 sm:px-4 py-4 font-bold text-emerald-600">Rp {{ number_format($s->jumlah_bayar, 0, ',', '.') }}</td>
+                        <td class="px-6 sm:px-4 py-4">
+                            <a href="{{ route('admin.stand.verifikasi') }}" class="text-emerald-600 hover:text-white hover:bg-emerald-600 border border-emerald-600 font-medium text-xs px-3 py-1.5 rounded-lg transition-colors">Verifikasi</a>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
 </div>
 @endsection

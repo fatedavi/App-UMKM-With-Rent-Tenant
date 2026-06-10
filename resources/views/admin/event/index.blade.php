@@ -9,7 +9,7 @@
         <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Manajemen Event</h1>
         <p class="text-gray-600">Kelola event dan bazar komunitas UMKM</p>
     </div>
-    <button onclick="document.getElementById('modal-tambah').classList.remove('hidden')"
+    <button onclick="openModal('modal-tambah')"
         class="mt-4 md:mt-0 inline-flex items-center bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-emerald-700 transition-colors shadow-lg">
         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
@@ -27,15 +27,13 @@
 @endif
 
 {{-- Modal Tambah Event --}}
-<div id="modal-tambah" class="hidden fixed inset-0 z-50 overflow-y-auto">
-    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-        </div>
-        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+<div id="modal-tambah" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog">
+    <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm" onclick="closeModal('modal-tambah')"></div>
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
+        <div class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full animate-modal">
             <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-gray-800">Tambah Event Baru</h3>
-                <button onclick="document.getElementById('modal-tambah').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <button onclick="closeModal('modal-tambah')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -94,7 +92,7 @@
                     </select>
                 </div>
                 <div class="flex justify-end space-x-3 pt-4">
-                    <button type="button" onclick="document.getElementById('modal-tambah').classList.add('hidden')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
+                    <button type="button" onclick="closeModal('modal-tambah')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
                     <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700">Simpan</button>
                 </div>
             </form>
@@ -246,15 +244,13 @@
 </div>
 
 {{-- Modal Edit Event --}}
-<div id="modal-edit" class="hidden fixed inset-0 z-50 overflow-y-auto">
-    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-            <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
-        </div>
-        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+<div id="modal-edit" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog">
+    <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm" onclick="closeModal('modal-edit')"></div>
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
+        <div class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full animate-modal">
             <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-gray-800">Edit Event</h3>
-                <button onclick="document.getElementById('modal-edit').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <button onclick="closeModal('modal-edit')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -314,7 +310,7 @@
                     </select>
                 </div>
                 <div class="flex justify-end space-x-3 pt-4">
-                    <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
+                    <button type="button" onclick="closeModal('modal-edit')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
                     <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700">Simpan Perubahan</button>
                 </div>
             </form>
@@ -322,7 +318,20 @@
     </div>
 </div>
 
+<style>
+@keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.animate-modal { animation: modalFadeIn 0.2s ease-out; }
+</style>
 <script>
+function openModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+}
+
 function openEditModal(event) {
     const form = document.getElementById('form-edit');
     form.action = `/admin/event/${event.id}`;
@@ -332,7 +341,6 @@ function openEditModal(event) {
     document.getElementById('edit-nama-jalan').value = event.nama_jalan || '';
     document.getElementById('edit-alamat').value = event.alamat || '';
     
-    // Format dates for input[type="date"]
     if (event.tanggal_mulai) {
         document.getElementById('edit-tanggal-mulai').value = event.tanggal_mulai.split('T')[0];
     }
@@ -345,7 +353,7 @@ function openEditModal(event) {
     document.getElementById('edit-deskripsi').value = event.deskripsi || '';
     document.getElementById('edit-status').value = event.status;
     
-    document.getElementById('modal-edit').classList.remove('hidden');
+    openModal('modal-edit');
 }
 
 function filterEvent() {

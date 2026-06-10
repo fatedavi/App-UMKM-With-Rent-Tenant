@@ -52,6 +52,17 @@
                 <span class="font-medium">Sewa Stand</span>
             </a>
 
+            <a href="{{ route('admin.stand.verifikasi') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors {{ $currentRoute === 'admin.stand.verifikasi' ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="font-medium">Verifikasi Pesanan Stand</span>
+                @php $pendingStandCount = \App\Models\SewaStand::where('status_pembayaran', 'menunggu_konfirmasi')->count(); @endphp
+                @if($pendingStandCount > 0)
+                    <span class="ml-auto bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendingStandCount }}</span>
+                @endif
+            </a>
+
             <a href="{{ route('admin.event') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors {{ $currentRoute === 'admin.event' ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>

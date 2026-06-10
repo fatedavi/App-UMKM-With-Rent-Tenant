@@ -15,9 +15,37 @@ Route::get('/', function () {
 
 Route::get('/katalog', function (\Illuminate\Http\Request $request) {
     $query = Produk::with('user');
+
     if ($request->has('user')) {
         $query->where('user_id', $request->user);
     }
+
+    if ($search = $request->search) {
+        $query->where(function ($q) use ($search) {
+            $q->where('nama', 'like', "%{$search}%")
+              ->orWhere('deskripsi', 'like', "%{$search}%");
+        });
+    }
+
+    if ($request->has('kategori')) {
+        $query->whereIn('kategori', (array) $request->kategori);
+    }
+
+    if ($hargaMin = $request->harga_min) {
+        $query->where('harga', '>=', (int) $hargaMin);
+    }
+
+    if ($hargaMax = $request->harga_max) {
+        $query->where('harga', '<=', (int) $hargaMax);
+    }
+
+    switch ($request->sort) {
+        case 'harga_tertinggi': $query->orderBy('harga', 'desc'); break;
+        case 'harga_terendah':  $query->orderBy('harga', 'asc');  break;
+        case 'terlaris':        $query->orderBy('terjual', 'desc'); break;
+        default:                $query->latest();
+    }
+
     $produks = $query->paginate(12)->withQueryString();
     return view('katalog.index', compact('produks'));
 })->name('katalog');
@@ -63,6 +91,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 
     // Stand
     Route::get('/stand',                              [AdminController::class, 'standIndex'])->name('stand');
+    Route::get('/stand/verifikasi',                   [AdminController::class, 'standVerifikasi'])->name('stand.verifikasi');
     Route::post('/stand',                             [AdminController::class, 'standStore'])->name('stand.store');
     Route::patch('/stand/{stand}/posisi',             [AdminController::class, 'standUpdatePosisi'])->name('stand.posisi');
     Route::delete('/stand/{stand}',                   [AdminController::class, 'standDestroy'])->name('stand.destroy');
@@ -119,8 +148,38 @@ Route::prefix('pedagang')->name('pedagang.')->middleware(['auth'])->group(functi
     })->name('dashboard');
 
     Route::get('/profil', function () {
-        return view('pedagang.profil.index');
+        $user = \Illuminate\Support\Facades\Auth::user();
+        return view('pedagang.profil.index', compact('user'));
     })->name('profil');
+
+    Route::post('/profil', function (\Illuminate\Http\Request $request) {
+        $user = \Illuminate\Support\Facades\Auth::user();
+
+        $request->validate([
+            'nama_toko'      => 'nullable|string|max:255',
+            'name'           => 'sometimes|required|string|max:255',
+            'deskripsi'      => 'nullable|string',
+            'kategori_usaha' => 'nullable|string|max:255',
+            'tahun_berdiri'  => 'nullable|integer|min:1900|max:' . (date('Y')),
+            'alamat'         => 'nullable|string',
+            'telepon'        => 'nullable|string|max:20',
+            'instagram'      => 'nullable|string|max:255',
+        ]);
+
+        $user->update($request->only([
+            'nama_toko', 'name', 'deskripsi', 'kategori_usaha',
+            'tahun_berdiri', 'alamat', 'telepon', 'instagram',
+        ]));
+
+        if ($request->hasFile('foto_profil')) {
+            $request->validate(['foto_profil' => 'image|mimes:jpeg,png,jpg|max:2048']);
+            if ($user->foto_profil) \Illuminate\Support\Facades\Storage::disk('public')->delete($user->foto_profil);
+            $user->foto_profil = $request->file('foto_profil')->store('foto_profil', 'public');
+            $user->save();
+        }
+
+        return back()->with('success', 'Profil usaha berhasil diperbarui.');
+    })->name('profil.update');
 
     Route::get('/produk', function () {
         $user = \Illuminate\Support\Facades\Auth::user();
@@ -185,6 +244,15 @@ Route::prefix('pedagang')->name('pedagang.')->middleware(['auth'])->group(functi
         return view('pedagang.sewa-stand.index', compact('events', 'sewaStands'));
     })->name('sewa-stand');
 
+    Route::get('/stand-saya', function () {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        $sewaStands = $user->sewaStands()
+            ->with(['stand', 'event.stands'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+        return view('pedagang.stand-saya.index', compact('user', 'sewaStands'));
+    })->name('stand-saya');
+
     Route::post('/sewa-stand', function (\Illuminate\Http\Request $request) {
         $request->validate([
             'event_id'    => 'required|exists:events,id',
@@ -219,4 +287,32 @@ Route::prefix('pedagang')->name('pedagang.')->middleware(['auth'])->group(functi
         $riwayatPinjaman = $user->pinjamans()->orderBy('created_at', 'desc')->get();
         return view('pedagang.pinjaman.index', compact('riwayatPinjaman'));
     })->name('pinjaman');
+
+    Route::post('/pinjaman', function (\Illuminate\Http\Request $request) {
+        $request->validate([
+            'jumlah'    => 'required|numeric|min:100000|max:10000000',
+            'tenor'     => 'required|string',
+            'tujuan'    => 'required|string',
+            'deskripsi' => 'required|string',
+        ]);
+
+        $tenorBulan = match ($request->tenor) {
+            '3 Bulan'  => 3,
+            '6 Bulan'  => 6,
+            '12 Bulan' => 12,
+            default    => 12,
+        };
+
+        \App\Models\Pinjaman::create([
+            'user_id'           => \Illuminate\Support\Facades\Auth::id(),
+            'jumlah'            => $request->jumlah,
+            'tenor'             => $request->tenor,
+            'tenor_bulan'       => $tenorBulan,
+            'tujuan'            => $request->tujuan . "\n\n" . $request->deskripsi,
+            'status'            => 'pending',
+            'tanggal_pengajuan' => now(),
+        ]);
+
+        return back()->with('success', 'Pinjaman berhasil diajukan. Menunggu verifikasi admin.');
+    })->name('pinjaman.store');
 });

@@ -10,7 +10,7 @@
         <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Kelola Produk</h1>
         <p class="text-gray-600">Kelola produk yang Anda jual di Toko Bu Budi</p>
     </div>
-    <button onclick="document.getElementById('modal-tambah').classList.remove('hidden')" class="mt-4 md:mt-0 inline-flex items-center bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-emerald-700 transition-colors shadow-lg">
+    <button onclick="openModal('modal-tambah')" class="mt-4 md:mt-0 inline-flex items-center bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-emerald-700 transition-colors shadow-lg">
         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
         </svg>
@@ -18,15 +18,13 @@
     </button>
 </div>
 
-<div id="modal-tambah" class="hidden fixed inset-0 z-50 overflow-y-auto">
-    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-            <div class="absolute inset-0 bg-gray-500 opacity-75" onclick="document.getElementById('modal-tambah').classList.add('hidden')"></div>
-        </div>
-        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+<div id="modal-tambah" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog">
+    <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm" onclick="closeModal('modal-tambah')"></div>
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
+        <div class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full animate-modal">
             <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-gray-800">Tambah Produk Baru</h3>
-                <button type="button" onclick="document.getElementById('modal-tambah').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <button type="button" onclick="closeModal('modal-tambah')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -81,7 +79,7 @@
                     <input type="file" name="foto" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-xl">
                 </div>
                 <div class="flex justify-end space-x-3 pt-4">
-                    <button type="button" onclick="document.getElementById('modal-tambah').classList.add('hidden')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
+                    <button type="button" onclick="closeModal('modal-tambah')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
                     <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700">Simpan Produk</button>
                 </div>
             </form>
@@ -89,15 +87,13 @@
     </div>
 </div>
 
-<div id="modal-edit" class="hidden fixed inset-0 z-50 overflow-y-auto">
-    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
-            <div class="absolute inset-0 bg-gray-500 opacity-75" onclick="document.getElementById('modal-edit').classList.add('hidden')"></div>
-        </div>
-        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+<div id="modal-edit" class="hidden fixed inset-0 z-50 overflow-y-auto" role="dialog">
+    <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm" onclick="closeModal('modal-edit')"></div>
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20">
+        <div class="relative bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full animate-modal">
             <div class="bg-white px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                 <h3 class="text-lg font-bold text-gray-800">Edit Produk</h3>
-                <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">
+                <button type="button" onclick="closeModal('modal-edit')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -140,12 +136,13 @@
                     <input type="file" name="foto" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-xl">
                 </div>
                 <div class="flex justify-end space-x-3 pt-4">
-                    <button type="button" onclick="document.getElementById('modal-edit').classList.add('hidden')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
+                    <button type="button" onclick="closeModal('modal-edit')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
                     <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700">Update Produk</button>
                 </div>
             </form>
         </div>
     </div>
+</div>
 
 
 @if(session('success'))
@@ -193,13 +190,7 @@
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-4">
                         <div class="flex items-center">
-                            @if($produk->foto)
-                            <img src="{{ Storage::url($produk->foto) }}" alt="{{ $produk->nama }}" class="w-14 h-14 object-cover rounded-lg mr-4 border border-gray-200 shadow-sm">
-                            @else
-                            <div class="w-14 h-14 bg-gray-100 rounded-lg flex items-center justify-center mr-4 shadow-sm border border-gray-200">
-                                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            </div>
-                            @endif
+                            <img src="{{ $produk->foto ? Storage::url($produk->foto) : 'https://picsum.photos/seed/produk'.$produk->id.'/150/150' }}" alt="{{ $produk->nama }}" class="w-14 h-14 object-cover rounded-lg mr-4 border border-gray-200 shadow-sm">
                             <div>
                                 <p class="font-medium text-gray-800">{{ $produk->nama }}</p>
                                 <p class="text-sm text-gray-500">ID: #{{ str_pad($produk->id, 4, '0', STR_PAD_LEFT) }}</p>
@@ -253,7 +244,20 @@
     </div>
 </div>
 
+<style>
+@keyframes modalFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.animate-modal { animation: modalFadeIn 0.2s ease-out; }
+</style>
 <script>
+function openModal(id) {
+    document.getElementById(id).classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+}
+
 function openEditModal(id, nama, harga, stok, kategori, deskripsi) {
     document.getElementById('edit-nama').value = nama;
     document.getElementById('edit-harga').value = harga;
@@ -263,7 +267,7 @@ function openEditModal(id, nama, harga, stok, kategori, deskripsi) {
     
     document.getElementById('form-edit').action = `/pedagang/produk/${id}/update`;
     
-    document.getElementById('modal-edit').classList.remove('hidden');
+    openModal('modal-edit');
 }
 </script>
 

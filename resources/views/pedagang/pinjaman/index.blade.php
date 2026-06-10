@@ -5,6 +5,24 @@
 @section('content')
 
 
+{{-- Flash Message --}}
+@if(session('success'))
+<div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 flex items-center gap-3">
+    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    {{ session('success') }}
+</div>
+@endif
+
+@if($errors->any())
+<div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
+    <ul class="list-disc list-inside text-sm">
+        @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 <div class="mb-8">
     <h1 class="text-2xl md:text-3xl font-bold text-gray-800">Pengajuan Pinjaman</h1>
     <p class="text-gray-600">Ajukan pinjaman modal usaha untuk mengembangkan bisnis Anda</p>
@@ -16,7 +34,8 @@
             <div class="p-6 border-b border-gray-100">
                 <h3 class="text-lg font-bold text-gray-800">Form Pengajuan Pinjaman</h3>
             </div>
-            <form class="p-6 space-y-6">
+            <form action="{{ route('pedagang.pinjaman.store') }}" method="POST" class="p-6 space-y-6">
+                @csrf
                 <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
                     <div class="flex items-start">
                         <svg class="w-5 h-5 text-blue-600 mt-0.5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -34,54 +53,36 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Pinjaman (Rp)</label>
                         <div class="relative">
                             <span class="absolute left-4 top-3 text-gray-500">Rp</span>
-                            <input type="number" placeholder="0" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" value="5000000">
+                            <input type="number" name="jumlah" placeholder="0" min="100000" max="10000000" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" required>
                         </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Tenor</label>
-                        <select class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-                            <option>3 Bulan</option>
-                            <option>6 Bulan</option>
-                            <option selected>12 Bulan</option>
+                        <select name="tenor" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" required>
+                            <option value="3 Bulan">3 Bulan</option>
+                            <option value="6 Bulan">6 Bulan</option>
+                            <option value="12 Bulan" selected>12 Bulan</option>
                         </select>
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Tujuan Pinjaman</label>
-                    <select class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-                        <option selected>Modal Kerja</option>
-                        <option>Pengadaan Barang</option>
-                        <option>Pengembangan Usaha</option>
-                        <option> Pembelian Peralatan</option>
+                    <select name="tujuan" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" required>
+                        <option value="Modal Kerja">Modal Kerja</option>
+                        <option value="Pengadaan Barang">Pengadaan Barang</option>
+                        <option value="Pengembangan Usaha">Pengembangan Usaha</option>
+                        <option value="Pembelian Peralatan">Pembelian Peralatan</option>
                     </select>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi Rencana Penggunaan Dana</label>
-                    <textarea rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Jelaskan rencana penggunaan dana pinjaman...">Pengembangan usaha untuk membeli bahan baku tambahan dan memperbesar stok produk tas kanvas untuk memenuhi permintaan pasar yang semakin meningkat.</textarea>
-                </div>
-
-                <div class="bg-gray-50 rounded-xl p-4">
-                    <h4 class="font-medium text-gray-800 mb-3">Simulasi Angsuran</h4>
-                    <div class="grid grid-cols-3 gap-4 text-center">
-                        <div>
-                            <p class="text-sm text-gray-500">Pinjaman</p>
-                            <p class="text-lg font-bold text-emerald-600">Rp 5.000.000</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Angsuran/Bulan</p>
-                            <p class="text-lg font-bold text-gray-800">Rp 441.667</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Total Bunga</p>
-                            <p class="text-lg font-bold text-amber-600">Rp 300.000</p>
-                        </div>
-                    </div>
+                    <textarea name="deskripsi" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Jelaskan rencana penggunaan dana pinjaman..." required></textarea>
                 </div>
 
                 <div class="flex items-start">
-                    <input type="checkbox" class="w-5 h-5 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500 mt-0.5" checked>
+                    <input type="checkbox" class="w-5 h-5 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500 mt-0.5" checked required>
                     <label class="ml-3 text-sm text-gray-600">
                         Saya menyatakan bahwa informasi yang diberikan adalah benar dan bertanggung jawab penuh atas pengembalian pinjaman sesuai ketentuan yang berlaku.
                     </label>
@@ -124,7 +125,7 @@
                     @endif
                 </div>
                 @empty
-                <div class="text-center py-6 text-gray-500 font-medium">Bulum ada riwayat pinjaman.</div>
+                <div class="text-center py-6 text-gray-500 font-medium">Belum ada riwayat pinjaman.</div>
                 @endforelse
             </div>
         </div>

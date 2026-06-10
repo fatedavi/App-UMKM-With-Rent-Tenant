@@ -25,10 +25,18 @@ class AdminController extends Controller
         
         $totalRpPinjaman = Pinjaman::where('status', 'disetujui')->sum('jumlah');
         $pinjamanTerbaru = Pinjaman::with('user')->where('status', 'pending')->orderBy('created_at', 'desc')->take(3)->get();
+        
+        $pendingStand = SewaStand::where('status_pembayaran', 'menunggu_konfirmasi')->count();
+        $standPendingList = SewaStand::with(['user', 'stand', 'event'])
+            ->where('status_pembayaran', 'menunggu_konfirmasi')
+            ->orderBy('created_at', 'desc')
+            ->take(3)
+            ->get();
 
         return view('admin.dashboard.index', compact(
             'totalAnggota', 'totalEvent', 'totalPending', 'menuVerifikasi',
-            'totalStand', 'totalTerisi', 'totalRpPinjaman', 'pinjamanTerbaru'
+            'totalStand', 'totalTerisi', 'totalRpPinjaman', 'pinjamanTerbaru',
+            'pendingStand', 'standPendingList'
         ));
     }
 
@@ -144,6 +152,16 @@ class AdminController extends Controller
         ]));
 
         return back()->with('success', 'Data event berhasil diperbarui.');
+    }
+
+    // ─── Verifikasi Pesanan Stand ────────────────────────────────────
+    public function standVerifikasi()
+    {
+        $pending = SewaStand::with(['user', 'stand', 'event'])
+            ->where('status_pembayaran', 'menunggu_konfirmasi')
+            ->orderBy('created_at', 'desc')
+            ->get();
+        return view('admin.stand.verifikasi', compact('pending'));
     }
 
     // ─── Stand ──────────────────────────────────────────────────────
