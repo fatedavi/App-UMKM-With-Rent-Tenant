@@ -21,6 +21,7 @@ $eventsForJs = $events->map(function($event) {
         'tanggal'       => $event->tanggal_range,
         'penyelenggara' => $event->penyelenggara,
         'harga_stand'   => $event->harga_stand,
+        'layout_config' => $event->layout_config,
         'stands'        => $event->stands->sortBy('urutan')->map(fn($s) => [
             'id'      => $s->id,
             'nomor'   => $s->nomor,
@@ -173,24 +174,33 @@ $eventsForJs = $events->map(function($event) {
         <div id="denah-container" class="hidden">
             <div id="event-info" class="mb-6 p-5 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-            <div class="flex flex-wrap items-center gap-4 sm:gap-6 mb-6 pb-4 border-b border-gray-100">
-                <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Legenda:</span>
-                <div class="flex items-center gap-2">
-                    <div class="w-5 h-5 bg-emerald-100 border-2 border-emerald-300 rounded flex items-center justify-center">
-                        <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                        </svg>
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100">
+                <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+                    <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Legenda:</span>
+                    <div class="flex items-center gap-2">
+                        <div class="w-5 h-5 bg-emerald-100 border-2 border-emerald-300 rounded flex items-center justify-center">
+                            <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-gray-600">Terisi</span>
                     </div>
-                    <span class="text-sm text-gray-600">Terisi</span>
+                    <div class="flex items-center gap-2">
+                        <div class="w-5 h-5 bg-gray-100 border-2 border-gray-300 rounded"></div>
+                        <span class="text-sm text-gray-600">Kosong</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-5 h-5 bg-amber-100 border-2 border-amber-300 rounded"></div>
+                        <span class="text-sm text-gray-600">Dipesan</span>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div class="w-5 h-5 bg-gray-100 border-2 border-gray-300 rounded"></div>
-                    <span class="text-sm text-gray-600">Kosong</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <div class="w-5 h-5 bg-amber-100 border-2 border-amber-300 rounded"></div>
-                    <span class="text-sm text-gray-600">Dipesan</span>
-                </div>
+                <a id="btn-atur-layout" href="#" 
+                    class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-blue-700 transition-all shadow-sm text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+                    </svg>
+                    Atur Layout Denah
+                </a>
             </div>
 
             <div id="denah-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2"></div>
@@ -578,6 +588,12 @@ function selectEvent(eventId) {
     }
 
     renderEventDetail(eventId);
+
+    // Update layout button link
+    const layoutBtn = document.getElementById('btn-atur-layout');
+    if (layoutBtn) {
+        layoutBtn.href = `/admin/event/${eventId}/layout`;
+    }
 }
 
 function renderEventDetail(eventId) {
@@ -616,7 +632,70 @@ function renderEventDetail(eventId) {
     `;
 
     const grid = document.getElementById('denah-grid');
-    grid.className = "flex gap-8 justify-center items-start py-8 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200 overflow-x-auto";
+
+    if (event.layout_config && event.layout_config.cols) {
+        renderGridDenah(grid, event);
+    } else {
+        renderFlexDenah(grid, event);
+    }
+}
+
+function renderGridDenah(container, event) {
+    const config = event.layout_config;
+    const cols = config.cols || 10;
+    const rows = config.rows || 10;
+    const cellSize = config.cellSize || 80;
+    const cells = config.cells || {};
+
+    container.className = "py-8 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200 overflow-x-auto";
+    container.style.display = 'flex';
+    container.style.justifyContent = 'center';
+
+    let html = `<div class="grid gap-0" style="grid-template-columns: repeat(${cols}, ${cellSize}px); grid-template-rows: repeat(${rows}, ${cellSize}px);">`;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const key = r + '-' + c;
+            const cell = cells[key];
+            const cellType = cell ? cell.type : 'empty';
+
+            if (cellType === 'stand') {
+                const stand = event.stands.find(s => s.id === cell.stand_id);
+                if (stand) {
+                    let cls = '';
+                    let icon = '';
+                    const statusLower = stand.status.toLowerCase();
+                    if (statusLower === 'terisi') {
+                        cls = 'bg-emerald-100 text-emerald-700 border-2 border-emerald-300';
+                        icon = `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>`;
+                    } else if (statusLower === 'kosong') {
+                        cls = 'bg-gray-100 text-gray-600 border-2 border-gray-200';
+                    } else {
+                        cls = 'bg-amber-100 text-amber-700 border-2 border-amber-300';
+                    }
+                    html += `<div style="grid-column: ${c + 1}; grid-row: ${r + 1};">
+                        <button onclick='showStandDetail(${JSON.stringify(stand)}, ${JSON.stringify(event)})'
+                            class="w-full h-full rounded-xl flex flex-col items-center justify-center transition-all hover:scale-105 active:scale-95 shadow-sm text-xs font-bold ${cls}"
+                            style="width: ${cellSize - 4}px; height: ${cellSize - 4}px;">
+                            <span>${stand.nomor}</span>
+                            ${icon}
+                        </button>
+                    </div>`;
+                }
+            } else if (cellType === 'path') {
+                html += `<div style="grid-column: ${c + 1}; grid-row: ${r + 1};" class="bg-gray-200 border border-gray-300/50"></div>`;
+            } else {
+                html += `<div style="grid-column: ${c + 1}; grid-row: ${r + 1};" class="bg-gray-50/50 border border-dashed border-gray-200"></div>`;
+            }
+        }
+    }
+
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function renderFlexDenah(container, event) {
+    container.className = "flex gap-8 justify-center items-start py-8 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200 overflow-x-auto";
     
     const leftStands = event.stands.filter(s => s.sisi === 'kiri');
     const rightStands = event.stands.filter(s => s.sisi === 'kanan');
@@ -659,7 +738,7 @@ function renderEventDetail(eventId) {
         `;
     };
 
-    grid.innerHTML = `
+    container.innerHTML = `
         ${renderSide(leftStands, 'Left')}
         <div class="w-16 self-stretch bg-gray-200 rounded-full border-x-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-12 py-8 relative overflow-hidden">
             <span class="rotate-90 text-[8px] font-black text-gray-400 whitespace-nowrap tracking-widest uppercase">${event.nama_jalan || 'JALAN UTAMA'}</span>

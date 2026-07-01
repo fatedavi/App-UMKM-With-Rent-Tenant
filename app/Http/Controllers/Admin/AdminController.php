@@ -33,10 +33,16 @@ class AdminController extends Controller
             ->take(3)
             ->get();
 
+        $eventAkanDatang  = Event::where('status', 'akan_datang')->count();
+        $eventBerlangsung = Event::where('status', 'berlangsung')->count();
+        $eventSelesai     = Event::where('status', 'selesai')->count();
+        $eventTerbaru     = Event::withCount('stands')->orderBy('created_at', 'desc')->take(3)->get();
+
         return view('admin.dashboard.index', compact(
             'totalAnggota', 'totalEvent', 'totalPending', 'menuVerifikasi',
             'totalStand', 'totalTerisi', 'totalRpPinjaman', 'pinjamanTerbaru',
-            'pendingStand', 'standPendingList'
+            'pendingStand', 'standPendingList',
+            'eventAkanDatang', 'eventBerlangsung', 'eventSelesai', 'eventTerbaru'
         ));
     }
 

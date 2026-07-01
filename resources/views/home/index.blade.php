@@ -111,6 +111,47 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-12">
             <div>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">Event Mendatang</h2>
+                <p class="text-gray-600">Berbagai event dan bazar UMKM yang akan datang</p>
+            </div>
+            <a href="{{ route('event') }}" class="mt-4 md:mt-0 inline-flex items-center text-emerald-600 hover:text-emerald-700 font-semibold">
+                Lihat Semua Event
+                <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                </svg>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            @forelse($events as $event)
+            <a href="{{ route('event.show', $event) }}" class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all group">
+                <div class="relative h-48 overflow-hidden bg-gray-50">
+                    <img src="{{ $event->poster ?? 'https://picsum.photos/seed/event'.$event->id.'/600/400' }}" alt="{{ $event->nama }}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <span class="absolute top-3 left-3 bg-emerald-600 text-white text-xs font-medium px-3 py-1 rounded-full">Akan Datang</span>
+                </div>
+                <div class="p-5">
+                    <h3 class="font-bold text-gray-800 mb-2 group-hover:text-emerald-600 transition-colors">{{ $event->nama }}</h3>
+                    <div class="flex items-center gap-3 text-sm text-gray-500 mb-3">
+                        <span class="flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            {{ $event->tanggal_range }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-500 line-clamp-2">{{ $event->deskripsi }}</p>
+                </div>
+            </a>
+            @empty
+            <div class="col-span-full text-center py-12 bg-white rounded-2xl shadow-sm border border-gray-100">
+                <p class="text-gray-500">Belum ada event mendatang.</p>
+            </div>
+            @endforelse
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-12">
+            <div>
                 <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">Produk Unggulan</h2>
                 <p class="text-gray-600">Pilihan produk berkualitas dari pelaku UMKM Medokan Ayu</p>
             </div>

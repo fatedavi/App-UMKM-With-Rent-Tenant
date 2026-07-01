@@ -82,6 +82,42 @@
     </div>
 </div>
 
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200 flex items-center gap-4">
+        <div class="w-10 h-10 bg-emerald-200 rounded-lg flex items-center justify-center">
+            <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-emerald-800">{{ $eventAkanDatang }}</p>
+            <p class="text-xs font-medium text-emerald-600">Akan Datang</p>
+        </div>
+    </div>
+    <div class="bg-blue-50 rounded-xl p-4 border border-blue-200 flex items-center gap-4">
+        <div class="w-10 h-10 bg-blue-200 rounded-lg flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-blue-800">{{ $eventBerlangsung }}</p>
+            <p class="text-xs font-medium text-blue-600">Berlangsung</p>
+        </div>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 flex items-center gap-4">
+        <div class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center">
+            <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-2xl font-bold text-gray-800">{{ $eventSelesai }}</p>
+            <p class="text-xs font-medium text-gray-600">Selesai</p>
+        </div>
+    </div>
+</div>
+
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
         <div class="p-6 border-b border-gray-100 flex justify-between items-center">
@@ -142,7 +178,7 @@
     </div>
 
     @if($pendingStand > 0)
-    <div class="mt-6 bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
         <div class="p-6 border-b border-gray-100 flex justify-between items-center">
             <h3 class="text-lg font-bold text-gray-800">Pesanan Stand Menunggu Verifikasi</h3>
             <a href="{{ route('admin.stand.verifikasi') }}" class="text-sm text-emerald-600 hover:text-emerald-700 font-bold px-3 py-1.5 bg-emerald-50 rounded-lg transition-colors">Lihat Semua</a>
@@ -172,6 +208,57 @@
                         <td class="px-6 sm:px-4 py-4 font-bold text-emerald-600">Rp {{ number_format($s->jumlah_bayar, 0, ',', '.') }}</td>
                         <td class="px-6 sm:px-4 py-4">
                             <a href="{{ route('admin.stand.verifikasi') }}" class="text-emerald-600 hover:text-white hover:bg-emerald-600 border border-emerald-600 font-medium text-xs px-3 py-1.5 rounded-lg transition-colors">Verifikasi</a>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
+
+    {{-- Event Terbaru --}}
+    @if($eventTerbaru->isNotEmpty())
+    <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="text-lg font-bold text-gray-800">Event Terbaru</h3>
+            <a href="{{ route('admin.event') }}" class="text-sm text-emerald-600 hover:text-emerald-700 font-bold px-3 py-1.5 bg-emerald-50 rounded-lg transition-colors">Lihat Semua</a>
+        </div>
+        <div class="p-0 sm:p-6 overflow-x-auto w-full">
+            <table class="w-full min-w-[500px]">
+                <thead>
+                    <tr class="text-left py-3 border-b border-gray-100 bg-gray-50/50">
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Event</th>
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Tanggal</th>
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Stand</th>
+                        <th class="px-6 sm:px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm divide-y divide-gray-50">
+                    @foreach($eventTerbaru as $ev)
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 sm:px-4 py-4">
+                            <p class="font-semibold text-gray-800">{{ $ev->nama }}</p>
+                            <p class="text-xs text-gray-500">{{ $ev->lokasi }}</p>
+                        </td>
+                        <td class="px-6 sm:px-4 py-4 text-gray-600 text-sm">{{ $ev->tanggal_range }}</td>
+                        <td class="px-6 sm:px-4 py-4">
+                            <span class="bg-blue-50 text-blue-700 px-2 py-1 rounded font-semibold text-xs">{{ $ev->stands_count }} stand</span>
+                        </td>
+                        <td class="px-6 sm:px-4 py-4">
+                            @if($ev->status === 'akan_datang')
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5"></span>Akan Datang
+                                </span>
+                            @elseif($ev->status === 'berlangsung')
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                    <span class="w-1.5 h-1.5 bg-blue-500 rounded-full mr-1.5 animate-pulse"></span>Berlangsung
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                    <span class="w-1.5 h-1.5 bg-gray-400 rounded-full mr-1.5"></span>Selesai
+                                </span>
+                            @endif
                         </td>
                     </tr>
                     @endforeach

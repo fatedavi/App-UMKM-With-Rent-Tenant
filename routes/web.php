@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\LayoutController;
 use App\Http\Controllers\AuthController;
 use App\Models\Event;
 use App\Models\Produk;
@@ -89,6 +90,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::post('/event',                             [AdminController::class, 'eventStore'])->name('event.store');
     Route::put('/event/{event}',                      [AdminController::class, 'eventUpdate'])->name('event.update');
 
+    // Layout (must be before stand routes to avoid conflict)
+    Route::get('/event/{event}/layout',               [LayoutController::class, 'layoutIndex'])->name('event.layout');
+    Route::post('/event/{event}/layout',              [LayoutController::class, 'layoutSave'])->name('event.layout.save');
+    Route::post('/event/{event}/layout/reset',        [LayoutController::class, 'layoutReset'])->name('event.layout.reset');
+    Route::get('/event/{event}/layout/data',          [LayoutController::class, 'layoutData'])->name('event.layout.data');
+
     // Stand
     Route::get('/stand',                              [AdminController::class, 'standIndex'])->name('stand');
     Route::get('/stand/verifikasi',                   [AdminController::class, 'standVerifikasi'])->name('stand.verifikasi');
@@ -142,9 +149,40 @@ Route::prefix('pedagang')->name('pedagang.')->middleware(['auth'])->group(functi
                 $q->where('status', 'terisi');
             })->with('stand.event')->first();
 
+        $totalSewa = $user->sewaStands()->count();
         $pinjamanPending = $user->pinjamans()->where('status', 'pending')->sum('jumlah');
+        $pinjamanDisetujui = $user->pinjamans()->where('status', 'disetujui')->sum('jumlah');
 
-        return view('pedagang.dashboard.index', compact('user', 'totalProduk', 'sewaAktif', 'pinjamanPending'));
+        $riwayat = collect()
+            ->merge($user->sewaStands()->with(['stand', 'event'])->get()->map(fn($s) => [
+                'type' => 'sewa',
+                'label' => 'Pemesanan Stand ' . ($s->stand->nomor ?? ''),
+                'deskripsi' => 'Stand di event ' . ($s->event->nama ?? ''),
+                'waktu' => $s->created_at,
+                'icon' => 'stand',
+            ]))
+            ->merge($user->produks()->get()->map(fn($p) => [
+                'type' => 'produk',
+                'label' => 'Produk ' . $p->nama,
+                'deskripsi' => 'Produk baru ditambahkan ke toko',
+                'waktu' => $p->created_at,
+                'icon' => 'produk',
+            ]))
+            ->merge($user->pinjamans()->get()->map(fn($p) => [
+                'type' => 'pinjaman',
+                'label' => 'Pengajuan Pinjaman',
+                'deskripsi' => 'Rp ' . number_format($p->jumlah, 0, ',', '.') . ' - ' . ucfirst($p->status),
+                'waktu' => $p->created_at,
+                'icon' => 'pinjaman',
+            ]))
+            ->sortByDesc('waktu')
+            ->take(5)
+            ->values();
+
+        return view('pedagang.dashboard.index', compact(
+            'user', 'totalProduk', 'sewaAktif', 'totalSewa',
+            'pinjamanPending', 'pinjamanDisetujui', 'riwayat'
+        ));
     })->name('dashboard');
 
     Route::get('/profil', function () {
@@ -259,6 +297,11 @@ Route::prefix('pedagang')->name('pedagang.')->middleware(['auth'])->group(functi
             'stand_id'    => 'required|exists:stands,id',
             'bukti_bayar' => 'required|image|max:2048',
         ]);
+
+        $event = \App\Models\Event::findOrFail($request->event_id);
+        if ($event->tanggal_selesai < now()->startOfDay()) {
+            return back()->with('error', 'Tidak dapat memesan stand untuk event yang sudah selesai.');
+        }
 
         $stand = \App\Models\Stand::findOrFail($request->stand_id);
         if ($stand->status !== 'kosong') {

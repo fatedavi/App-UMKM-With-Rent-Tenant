@@ -131,44 +131,48 @@
                         :style="`transform: scale(${scale}) translate(${translateX/scale}px, ${translateY/scale}px)`">
                         
                         <div class="p-24 md:p-32 flex justify-center min-w-max" @mousedown.stop @touchstart.stop>
-                            @php
-                                $leftStands = $event->stands->where('sisi', 'kiri')->sortBy('urutan');
-                                $rightStands = $event->stands->where('sisi', 'kanan')->sortBy('urutan');
-                            @endphp
+                            @if($event->hasCustomLayout())
+                                @include('layouts.partials.grid-denah', ['event' => $event, 'mode' => 'public', 'showEmptyCells' => false])
+                            @else
+                                @php
+                                    $leftStands = $event->stands->where('sisi', 'kiri')->sortBy('urutan');
+                                    $rightStands = $event->stands->where('sisi', 'kanan')->sortBy('urutan');
+                                @endphp
 
-                            <div class="flex gap-12 md:gap-20 items-center">
-                                <!-- Left Row -->
-                                <div class="flex flex-col gap-8 md:gap-10">
-                                    @foreach($leftStands as $stand)
-                                        @include('event.partials.stand-card', ['stand' => $stand, 'side' => 'left'])
-                                    @endforeach
-                                    @if($leftStands->isEmpty())
-                                        <div class="w-24 h-24 border-2 border-dashed border-gray-200 rounded-2xl"></div>
-                                    @endif
-                                </div>
-
-                                <!-- Road Area -->
-                                <div class="w-24 md:w-32 bg-gray-200 rounded-2xl border-x-4 border-dashed border-gray-300 flex flex-col items-center py-16 gap-24 self-stretch relative overflow-hidden">
-                                    <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/asphalt-light.png')]"></div>
-                                    <div class="absolute inset-0 flex flex-col justify-around py-20 pointer-events-none opacity-20">
-                                        @for($i=0; $i<5; $i++)
-                                            <div class="w-full h-1 bg-white border-b border-gray-400"></div>
-                                        @endfor
+                                <div class="flex gap-12 md:gap-20 items-center">
+                                    <!-- Left Row -->
+                                    <div class="flex flex-col gap-8 md:gap-10">
+                                        @foreach($leftStands as $stand)
+                                            @include('event.partials.stand-card', ['stand' => $stand, 'side' => 'left'])
+                                        @endforeach
+                                        @if($leftStands->isEmpty())
+                                            <div class="w-24 h-24 border-2 border-dashed border-gray-200 rounded-2xl"></div>
+                                        @endif
                                     </div>
-                                    <span class="rotate-90 text-gray-500 font-black tracking-[0.8em] text-xs md:text-sm whitespace-nowrap z-10 uppercase">{{ $event->nama_jalan ?: 'AREA JALAN UTAMA' }}</span>
-                                    <span class="rotate-90 text-gray-500 font-black tracking-[0.4em] text-[10px] md:text-xs whitespace-nowrap uppercase z-10">{{ Str::limit($event->lokasi, 20) }}</span>
-                                </div>
 
-                                <!-- Right Row -->
-                                <div class="flex flex-col gap-8 md:gap-10">
-                                    @foreach($rightStands as $stand)
-                                        @include('event.partials.stand-card', ['stand' => $stand, 'side' => 'right'])
-                                    @endforeach
-                                    @if($rightStands->isEmpty())
-                                        <div class="w-24 h-24 border-2 border-dashed border-gray-200 rounded-2xl"></div>
-                                    @endif
+                                    <!-- Road Area -->
+                                    <div class="w-24 md:w-32 bg-gray-200 rounded-2xl border-x-4 border-dashed border-gray-300 flex flex-col items-center py-16 gap-24 self-stretch relative overflow-hidden">
+                                        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/asphalt-light.png')]"></div>
+                                        <div class="absolute inset-0 flex flex-col justify-around py-20 pointer-events-none opacity-20">
+                                            @for($i=0; $i<5; $i++)
+                                                <div class="w-full h-1 bg-white border-b border-gray-400"></div>
+                                            @endfor
+                                        </div>
+                                        <span class="rotate-90 text-gray-500 font-black tracking-[0.8em] text-xs md:text-sm whitespace-nowrap z-10 uppercase">{{ $event->nama_jalan ?: 'AREA JALAN UTAMA' }}</span>
+                                        <span class="rotate-90 text-gray-500 font-black tracking-[0.4em] text-[10px] md:text-xs whitespace-nowrap uppercase z-10">{{ Str::limit($event->lokasi, 20) }}</span>
+                                    </div>
+
+                                    <!-- Right Row -->
+                                    <div class="flex flex-col gap-8 md:gap-10">
+                                        @foreach($rightStands as $stand)
+                                            @include('event.partials.stand-card', ['stand' => $stand, 'side' => 'right'])
+                                        @endforeach
+                                        @if($rightStands->isEmpty())
+                                            <div class="w-24 h-24 border-2 border-dashed border-gray-200 rounded-2xl"></div>
+                                        @endif
+                                    </div>
                                 </div>
-                            </div>
+                            @endif
                         </div>
                     </div>
                     

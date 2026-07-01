@@ -179,50 +179,54 @@ $rightStands = $allStands->where('sisi', 'kanan');
             <div class="bg-gray-50 rounded-xl p-4 border border-gray-200">
                 <p class="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">Posisi Stand di Denah</p>
                 <div class="flex gap-4 sm:gap-6 justify-center items-start py-6 overflow-x-auto">
-                    {{-- Kiri --}}
-                    <div class="flex flex-col gap-2 items-center">
-                        <p class="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-1">Kiri</p>
-                        @foreach($leftStands as $s)
-                        @php $isYours = $s->id === $stand->id; @endphp
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all border-2
-                            {{ $isYours ? 'bg-emerald-500 text-white border-emerald-600 scale-110 shadow-lg shadow-emerald-200 ring-2 ring-emerald-300' : ($s->status === 'terisi' ? 'bg-emerald-100 text-emerald-600 border-emerald-300 opacity-60' : ($s->status === 'kosong' ? 'bg-gray-100 text-gray-400 border-gray-200' : 'bg-amber-100 text-amber-600 border-amber-300 opacity-60')) }}">
-                            <span>{{ $s->nomor }}</span>
-                            @if($isYours)
-                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                            </svg>
+                    @if($event->hasCustomLayout())
+                        @include('layouts.partials.grid-denah', ['event' => $event, 'mode' => 'merchant', 'showEmptyCells' => false, 'selectedStandId' => $stand->id])
+                    @else
+                        {{-- Kiri --}}
+                        <div class="flex flex-col gap-2 items-center">
+                            <p class="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-1">Kiri</p>
+                            @foreach($leftStands as $s)
+                            @php $isYours = $s->id === $stand->id; @endphp
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all border-2
+                                {{ $isYours ? 'bg-emerald-500 text-white border-emerald-600 scale-110 shadow-lg shadow-emerald-200 ring-2 ring-emerald-300' : ($s->status === 'terisi' ? 'bg-emerald-100 text-emerald-600 border-emerald-300 opacity-60' : ($s->status === 'kosong' ? 'bg-gray-100 text-gray-400 border-gray-200' : 'bg-amber-100 text-amber-600 border-amber-300 opacity-60')) }}">
+                                <span>{{ $s->nomor }}</span>
+                                @if($isYours)
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                                @endif
+                            </div>
+                            @endforeach
+                            @if($leftStands->count() === 0)
+                            <div class="w-14 h-14 border-2 border-dashed border-gray-200 rounded-xl"></div>
                             @endif
                         </div>
-                        @endforeach
-                        @if($leftStands->count() === 0)
-                        <div class="w-14 h-14 border-2 border-dashed border-gray-200 rounded-xl"></div>
-                        @endif
-                    </div>
 
-                    {{-- Jalan --}}
-                    <div class="w-10 sm:w-14 self-stretch bg-gray-200 rounded-full border-x-2 border-dashed border-gray-300 flex items-center justify-center">
-                        <span class="rotate-90 text-[7px] font-black text-gray-400 whitespace-nowrap tracking-widest">{{ $event->nama_jalan ?? 'JALAN' }}</span>
-                    </div>
+                        {{-- Jalan --}}
+                        <div class="w-10 sm:w-14 self-stretch bg-gray-200 rounded-full border-x-2 border-dashed border-gray-300 flex items-center justify-center">
+                            <span class="rotate-90 text-[7px] font-black text-gray-400 whitespace-nowrap tracking-widest">{{ $event->nama_jalan ?? 'JALAN' }}</span>
+                        </div>
 
-                    {{-- Kanan --}}
-                    <div class="flex flex-col gap-2 items-center">
-                        <p class="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-1">Kanan</p>
-                        @foreach($rightStands as $s)
-                        @php $isYours = $s->id === $stand->id; @endphp
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all border-2
-                            {{ $isYours ? 'bg-emerald-500 text-white border-emerald-600 scale-110 shadow-lg shadow-emerald-200 ring-2 ring-emerald-300' : ($s->status === 'terisi' ? 'bg-emerald-100 text-emerald-600 border-emerald-300 opacity-60' : ($s->status === 'kosong' ? 'bg-gray-100 text-gray-400 border-gray-200' : 'bg-amber-100 text-amber-600 border-amber-300 opacity-60')) }}">
-                            <span>{{ $s->nomor }}</span>
-                            @if($isYours)
-                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                            </svg>
+                        {{-- Kanan --}}
+                        <div class="flex flex-col gap-2 items-center">
+                            <p class="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-1">Kanan</p>
+                            @foreach($rightStands as $s)
+                            @php $isYours = $s->id === $stand->id; @endphp
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex flex-col items-center justify-center text-xs font-bold transition-all border-2
+                                {{ $isYours ? 'bg-emerald-500 text-white border-emerald-600 scale-110 shadow-lg shadow-emerald-200 ring-2 ring-emerald-300' : ($s->status === 'terisi' ? 'bg-emerald-100 text-emerald-600 border-emerald-300 opacity-60' : ($s->status === 'kosong' ? 'bg-gray-100 text-gray-400 border-gray-200' : 'bg-amber-100 text-amber-600 border-amber-300 opacity-60')) }}">
+                                <span>{{ $s->nomor }}</span>
+                                @if($isYours)
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                                @endif
+                            </div>
+                            @endforeach
+                            @if($rightStands->count() === 0)
+                            <div class="w-14 h-14 border-2 border-dashed border-gray-200 rounded-xl"></div>
                             @endif
                         </div>
-                        @endforeach
-                        @if($rightStands->count() === 0)
-                        <div class="w-14 h-14 border-2 border-dashed border-gray-200 rounded-xl"></div>
-                        @endif
-                    </div>
+                    @endif
                 </div>
 
                 {{-- Legenda --}}

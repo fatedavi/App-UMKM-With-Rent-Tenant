@@ -133,4 +133,4 @@ class UserSeeder extends Seeder
             ]));
         }
     }
-}
+}       

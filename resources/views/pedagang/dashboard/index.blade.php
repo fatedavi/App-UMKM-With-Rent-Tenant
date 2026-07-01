@@ -26,13 +26,12 @@
         <div class="flex items-center justify-between mb-4">
             <div class="w-14 h-14 bg-emerald-100 rounded-xl flex items-center justify-center shadow-sm">
                 <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m6 9l2 2 4-4"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                 </svg>
             </div>
-            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Bulan ini</span>
         </div>
-        <h3 class="text-3xl font-bold text-gray-800 mb-1">12</h3>
-        <p class="text-sm text-gray-600 font-medium">Pesanan Masuk (Segera)</p>
+        <h3 class="text-3xl font-bold text-gray-800 mb-1">{{ $totalSewa }}</h3>
+        <p class="text-sm text-gray-600 font-medium">Total Pemesanan Stand</p>
     </div>
 
     <div class="bg-white rounded-2xl p-6 shadow-md hover:shadow-lg transition-shadow border border-gray-100">
@@ -119,35 +118,49 @@
             <h3 class="text-lg font-bold text-gray-800">Aktivitas Terakhir</h3>
         </div>
         <div class="p-6">
+            @if($riwayat->isNotEmpty())
             <div class="space-y-6">
-                <!-- Activity timeline placeholder - will be dynamic later -->
+                @foreach($riwayat as $item)
+                @php
+                    $colors = match($item['icon']) {
+                        'stand' => ['bg' => 'bg-emerald-100', 'text' => 'text-emerald-600', 'svg' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
+                        'produk' => ['bg' => 'bg-amber-100', 'text' => 'text-amber-600', 'svg' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+                        'pinjaman' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-600', 'svg' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
+                        default => ['bg' => 'bg-gray-100', 'text' => 'text-gray-600', 'svg' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
+                    };
+                @endphp
                 <div class="flex">
                     <div class="flex flex-col items-center mr-4">
-                        <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div class="w-10 h-10 {{ $colors['bg'] }} rounded-full flex items-center justify-center {{ $colors['text'] }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $colors['svg'] }}"/>
+                            </svg>
                         </div>
+                        @if(!$loop->last)
                         <div class="w-px h-full bg-gray-200 my-2"></div>
+                        @endif
                     </div>
                     <div class="pb-2">
-                        <p class="text-sm font-bold text-gray-800">Akun Berhasil Diverifikasi</p>
-                        <p class="text-sm text-gray-500 mt-1">Akun UMKM Anda telah disetujui oleh admin.</p>
-                        <p class="text-xs font-medium text-emerald-600 mt-2">{{ $user->created_at->format('d M Y') }}</p>
+                        <p class="text-sm font-bold text-gray-800">{{ $item['label'] }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ $item['deskripsi'] }}</p>
+                        <p class="text-xs font-medium {{ $colors['text'] }} mt-2">
+                            {{ \Carbon\Carbon::parse($item['waktu'])->format('d M Y') }}
+                        </p>
                     </div>
                 </div>
-                
-                <div class="flex">
-                    <div class="flex flex-col items-center mr-4">
-                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        </div>
-                    </div>
-                    <div class="pb-2">
-                        <p class="text-sm font-bold text-gray-800">Pendaftaran Selesai</p>
-                        <p class="text-sm text-gray-500 mt-1">Anda berhasil mendaftarkan usaha Anda di platform.</p>
-                        <p class="text-xs font-medium text-blue-600 mt-2">{{ $user->created_at->format('d M Y') }}</p>
-                    </div>
-                </div>
+                @endforeach
             </div>
+            @else
+            <div class="text-center py-10">
+                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <p class="text-sm font-bold text-gray-800 mb-1">Belum Ada Aktivitas</p>
+                <p class="text-sm text-gray-500">Mulai dengan mendaftar event atau menambah produk.</p>
+            </div>
+            @endif
         </div>
     </div>
 </div>
