@@ -20,7 +20,7 @@
         <div class="lg:col-span-1 space-y-6">
             <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden sticky top-8">
                 <div class="relative">
-                    <img src="{{ $event->poster ?? 'https://picsum.photos/seed/event' . $event->id . '/600/400' }}" alt="{{ $event->nama }}" class="w-full h-56 md:h-64 object-cover">
+                    <img src="{{ $event->poster ? Storage::url($event->poster) : 'https://picsum.photos/seed/event' . $event->id . '/600/400' }}" alt="{{ $event->nama }}" class="w-full h-56 md:h-64 object-cover">
                     <div class="absolute top-4 right-4">
                         @if($event->status === 'akan_datang')
                             <span class="px-4 py-2 bg-emerald-500 text-white text-xs font-bold rounded-full shadow-lg backdrop-blur-md">Akan Datang</span>

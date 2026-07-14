@@ -39,7 +39,7 @@
                     </svg>
                 </button>
             </div>
-            <form action="{{ route('admin.event.store') }}" method="POST" class="p-6 space-y-4">
+            <form action="{{ route('admin.event.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                 @csrf
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Nama Event <span class="text-red-500">*</span></label>
@@ -78,6 +78,12 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2">Harga Stand (Rp)</label>
                         <input type="number" name="harga_stand" value="0" min="0" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="0">
                     </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Poster Event</label>
+                    <input type="file" name="poster" accept="image/*"
+                        class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                    <p class="text-xs text-gray-400 mt-1">Format: JPG, PNG, WebP. Maks 2MB.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
@@ -183,9 +189,10 @@
             </thead>
             <tbody class="divide-y divide-gray-200" id="tabelEvent">
                 @forelse($events as $event)
+                    @php $_posterUrl = $event->poster ? Storage::url($event->poster) : null; @endphp
                 <tr class="hover:bg-gray-50 event-row" data-status="{{ $event->status }}" data-nama="{{ strtolower($event->nama) }}">
                     <td class="px-6 py-4">
-                        <img src="{{ $event->poster ?? 'https://picsum.photos/seed/event'.$event->id.'/600/400' }}"
+                        <img src="{{ $_posterUrl ?? 'https://picsum.photos/seed/event'.$event->id.'/600/400' }}"
                             alt="{{ $event->nama }}" class="w-16 h-12 object-cover rounded-lg">
                     </td>
                     <td class="px-6 py-4">
@@ -219,7 +226,7 @@
                     <td class="px-6 py-4">
                         <div class="flex items-center space-x-2">
                             <button 
-                                onclick="openEditModal({{ json_encode($event) }})"
+                                onclick="openEditModal({{ json_encode($event) }}, '{{ $_posterUrl }}')"
                                 class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -256,7 +263,7 @@
                     </svg>
                 </button>
             </div>
-            <form id="form-edit" method="POST" class="p-6 space-y-4">
+            <form id="form-edit" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
                 @csrf
                 @method('PUT')
                 <div>
@@ -309,6 +316,19 @@
                         <option value="selesai">Selesai</option>
                     </select>
                 </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Poster Event</label>
+                    <div id="edit-poster-preview" class="mb-2 hidden">
+                        <img src="" alt="Poster" class="w-32 h-24 object-cover rounded-lg border">
+                    </div>
+                    <input type="file" name="poster" accept="image/*"
+                        class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                    <p class="text-xs text-gray-400 mt-1">Format: JPG, PNG, WebP. Maks 2MB.</p>
+                    <label class="inline-flex items-center mt-2 text-sm text-gray-500 cursor-pointer hover:text-red-600">
+                        <input type="checkbox" name="hapus_poster" value="1" class="rounded border-gray-300 text-red-500 mr-2">
+                        Hapus poster saat ini
+                    </label>
+                </div>
                 <div class="flex justify-end space-x-3 pt-4">
                     <button type="button" onclick="closeModal('modal-edit')" class="px-5 py-2.5 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50">Batal</button>
                     <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700">Simpan Perubahan</button>
@@ -332,7 +352,7 @@ function closeModal(id) {
     document.body.classList.remove('overflow-hidden');
 }
 
-function openEditModal(event) {
+function openEditModal(event, posterUrl) {
     const form = document.getElementById('form-edit');
     form.action = `/admin/event/${event.id}`;
     
@@ -352,7 +372,17 @@ function openEditModal(event) {
     document.getElementById('edit-harga-stand').value = event.harga_stand;
     document.getElementById('edit-deskripsi').value = event.deskripsi || '';
     document.getElementById('edit-status').value = event.status;
-    
+
+    const posterPreview = document.getElementById('edit-poster-preview');
+    const posterImg = posterPreview.querySelector('img');
+    if (posterUrl) {
+        posterImg.src = posterUrl;
+        posterPreview.classList.remove('hidden');
+    } else {
+        posterPreview.classList.add('hidden');
+        posterImg.src = '';
+    }
+
     openModal('modal-edit');
 }
 

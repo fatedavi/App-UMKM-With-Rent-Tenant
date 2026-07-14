@@ -9,6 +9,7 @@ use App\Models\SewaStand;
 use App\Models\Stand;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -127,12 +128,19 @@ class AdminController extends Controller
             'harga_stand'     => 'required|integer|min:0',
             'deskripsi'       => 'nullable|string',
             'status'          => 'required|in:akan_datang,berlangsung,selesai',
+            'poster'          => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
-        Event::create($request->only([
+        $data = $request->only([
             'nama', 'lokasi', 'nama_jalan', 'alamat', 'tanggal_mulai', 'tanggal_selesai',
             'penyelenggara', 'harga_stand', 'deskripsi', 'status',
-        ]));
+        ]);
+
+        if ($request->hasFile('poster')) {
+            $data['poster'] = $request->file('poster')->store('poster', 'public');
+        }
+
+        Event::create($data);
 
         return redirect()->route('admin.event')->with('success', 'Event berhasil ditambahkan.');
     }
@@ -150,12 +158,27 @@ class AdminController extends Controller
             'harga_stand'     => 'required|integer|min:0',
             'deskripsi'       => 'nullable|string',
             'status'          => 'required|in:akan_datang,berlangsung,selesai',
+            'poster'          => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
-        $event->update($request->only([
+        $data = $request->only([
             'nama', 'lokasi', 'nama_jalan', 'alamat', 'tanggal_mulai', 'tanggal_selesai',
             'penyelenggara', 'harga_stand', 'deskripsi', 'status',
-        ]));
+        ]);
+
+        if ($request->hasFile('poster')) {
+            if ($event->poster) {
+                Storage::disk('public')->delete($event->poster);
+            }
+            $data['poster'] = $request->file('poster')->store('poster', 'public');
+        }
+
+        if ($request->boolean('hapus_poster') && $event->poster) {
+            Storage::disk('public')->delete($event->poster);
+            $data['poster'] = null;
+        }
+
+        $event->update($data);
 
         return back()->with('success', 'Data event berhasil diperbarui.');
     }

@@ -32,7 +32,7 @@
         @foreach($events as $event)
         <div class="event-card bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all group" data-status="{{ $event->status }}" data-nama="{{ strtolower($event->nama) }}">
             <div class="relative h-64 overflow-hidden">
-                <img src="{{ $event->poster ?? 'https://picsum.photos/seed/event' . $event->id . '/600/400' }}" alt="{{ $event->nama }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500">
+                <img src="{{ $event->poster ? Storage::url($event->poster) : 'https://picsum.photos/seed/event' . $event->id . '/600/400' }}" alt="{{ $event->nama }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                 <div class="absolute bottom-4 left-4 right-4">
                     <span class="inline-block px-3 py-1 rounded-full text-sm font-medium mb-2 {{ $event->status === 'akan_datang' ? 'bg-emerald-500 text-white' : ($event->status === 'berlangsung' ? 'bg-blue-500 text-white' : 'bg-gray-500 text-white') }}">
